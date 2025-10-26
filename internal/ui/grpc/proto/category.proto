@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package ui;
+
+option go_package = "internal/ui/grpc/proto/pb";
+
+message Category {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+}
+
+message CreateCategoryRequest {
+    string name = 1;
+    string description = 2;
+}
+
+service CategoryService {
+    rpc CreateCategory(CreateCategoryRequest) returns (Category);
+}

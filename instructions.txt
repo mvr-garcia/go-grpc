@@ -1,0 +1,17 @@
+1 - Garantir o compilador protoc
+https://protobuf.dev/installation/
+protoc --version
+
+2 - Instalar o plugin Go para o protoc
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+3 - Adicionar o diretório do Go bin ao PATH
+export PATH="$PATH:$(go env GOPATH)/bin"
+
+4 - recomendação de lib para sintaxe proto3
+vscode-proto3
+
+5 - Gerar os arquivos Go a partir do arquivo .proto
+- na raiz do projeto, executar:
+protoc --go_out=. --go-grpc_out=. internal/ui/grpc/proto/*.proto
