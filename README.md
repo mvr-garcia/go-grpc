@@ -1,6 +1,6 @@
-# Go GraphQL API
+# Go gRPC API
 
-A GraphQL API built with Go following clean architecture principles, using gqlgen for GraphQL code generation. This project was developed for educational purposes as part of the Full Cycle Go Expert course.
+A gRPC API built with Go following clean architecture principles, using Protocol Buffers for service definition and code generation. This project was developed for educational purposes as part of the Full Cycle Go Expert course.
 
 ## 🏗️ Architecture
 
@@ -9,50 +9,55 @@ This project follows **Ports and Adapters (Hexagonal Architecture)** pattern, en
 - **Config Layer**: Contains application configuration management
 - **Domain Layer**: Contains business entities and rules
 - **Infrastructure Layer**: Contains database adapters and external integrations
-- **UI Layer**: Contains GraphQL resolvers and schema definitions
+- **UI Layer**: Contains gRPC server and protocol buffer definitions
 
 ## 🛠️ Technologies Used
 
 - **Go**: Programming language
-- **gqlgen**: GraphQL code generation library
+- **gRPC**: High-performance RPC framework
+- **Protocol Buffers**: Interface definition language and serialization
 - **Cobra**: CLI command framework
 - **Viper**: Configuration management
 - **SQLite**: Database (via modernc.org/sqlite)
-- **GraphQL**: Query language for APIs
 - **Ports and Adapters**: Architectural pattern
 
 ## 📁 Project Structure
 
 ```
-go-graphql/
-├── cmd/                    # CLI commands
-│   ├── graphql.go         # GraphQL server command
-│   └── root.go            # Root command configuration
-├── config/                # Configuration layer
-│   └── config.go          # Application configuration management
+go-grpc/
+├── cmd/                           # CLI commands
+│   ├── grpc.go                   # gRPC server command
+│   └── root.go                   # Root command configuration
+├── config/                       # Configuration layer
+│   └── config.go                 # Application configuration management
 ├── internal/
-│   ├── domain/            # Domain layer
-│   │   ├── entity.go      # Business entities
-│   │   ├── errors.go      # Domain errors
-│   │   └── port.go        # Interface definitions
-│   ├── infra/             # Infrastructure layer
-│   │   ├── category_adapter.go  # Category repository implementation
-│   │   ├── course_adapter.go    # Course repository implementation
-│   │   └── db.go               # Database connection
-│   └── ui/                # User interface layer
-│       └── graph/         # GraphQL layer
-│           ├── generated.go           # Generated GraphQL code
-│           ├── resolver.go            # Resolver implementations
-│           ├── schema.graphqls        # GraphQL schema
-│           ├── schema.resolvers.go    # Custom resolvers
-│           └── model/                 # GraphQL models
-│               ├── category.go
-│               ├── course.go
-│               └── models_gen.go      # Generated models
-├── main.go                # Application entry point
-├── gqlgen.yml            # gqlgen configuration
-├── go.mod                # Go modules
-└── env.example           # Environment variables example
+│   ├── domain/                   # Domain layer
+│   │   ├── entity.go             # Business entities
+│   │   ├── errors.go             # Domain errors
+│   │   └── port.go               # Interface definitions
+│   ├── infra/                    # Infrastructure layer
+│   │   ├── category_adapter.go   # Category repository implementation
+│   │   ├── course_adapter.go     # Course repository implementation
+│   │   └── db.go                 # Database connection
+│   └── ui/                       # User interface layer
+│       └── grpc/                 # gRPC layer
+│           ├── server.go         # gRPC server configuration
+│           ├── handlers/         # gRPC service handlers
+│           │   ├── category.go   # Category service implementation
+│           │   └── course.go     # Course service implementation
+│           └── proto/            # Protocol Buffer definitions
+│               ├── category.proto     # Category service proto
+│               ├── course.proto       # Course service proto
+│               └── pb/                # Generated protobuf files
+│                   ├── category_grpc.pb.go
+│                   ├── category.pb.go
+│                   ├── course_grpc.pb.go
+│                   └── course.pb.go
+├── main.go                       # Application entry point
+├── Makefile                      # Build automation commands
+├── go.mod                        # Go modules
+├── instructions.txt              # Development setup instructions
+└── env.example                   # Environment variables example
 ```
 
 ## 🚀 Getting Started
@@ -60,14 +65,15 @@ go-graphql/
 ### Prerequisites
 
 - Go 1.24 or higher
-- gqlgen CLI tool
+- Protocol Buffers compiler (protoc)
+- gRPC Go plugins
 
 ### Installation
 
 1. **Clone the repository**
    ```bash
    git clone https://github.com/mvr-garcia/go-grpc.git
-   cd go-graphql
+   cd go-grpc
    ```
 
 2. **Install dependencies**
@@ -75,213 +81,279 @@ go-graphql/
    go mod tidy
    ```
 
-3. **Install gqlgen CLI** (if not already installed)
+3. **Install Protocol Buffers compiler**
+   
+   Follow the installation guide: https://protobuf.dev/installation/
+   
+   Verify installation:
    ```bash
-   go install github.com/99designs/gqlgen@latest
+   protoc --version
    ```
 
-## 🔧 GraphQL Setup Process
+4. **Install gRPC Go plugins**
+   ```bash
+   make install-tools
+   ```
 
-This project was set up using gqlgen with the following steps:
+5. **Generate Protocol Buffer files**
+   ```bash
+   make generate
+   ```
 
-### Step 1: Initialize gqlgen
+## 🔧 gRPC Setup Process
+
+This project uses Protocol Buffers for service definitions and gRPC for communication. Here's how to set up and work with gRPC contracts:
+
+### Step 1: Install Required Tools
 ```bash
-gqlgen init
+# Install Protocol Buffers compiler
+# Follow: https://protobuf.dev/installation/
+
+# Install Go plugins for protoc
+go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+
+# Add Go bin to PATH (add to your shell profile)
+export PATH="$PATH:$(go env GOPATH)/bin"
 ```
 
-### Step 2: Move graph directory to internal/ui/
+### Step 2: Define Protocol Buffer Services
+Create `.proto` files in `internal/ui/grpc/proto/` directory:
+
+**Example: category.proto**
+```protobuf
+syntax = "proto3";
+
+package ui;
+
+option go_package = "internal/ui/grpc/proto/pb";
+
+message Category {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+}
+
+message CreateCategoryRequest {
+    string name = 1;
+    string description = 2;
+}
+
+service CategoryService {
+    rpc CreateCategory(CreateCategoryRequest) returns (Category);
+}
+```
+
+### Step 3: Generate Go Code from Proto Files
 ```bash
-mkdir -p internal/ui
-mv graph internal/ui/
+# Using Makefile (recommended)
+make generate
+
+# Or manually
+protoc --go_out=. --go-grpc_out=. internal/ui/grpc/proto/*.proto
 ```
 
-### Step 3: Update schema.graphqls
-Edit `internal/ui/graph/schema.graphqls` to define your GraphQL schema:
+### Step 4: Implement Service Handlers
+Create handler implementations in `internal/ui/grpc/handlers/`:
 
-```graphql
-type Category {
-  id: ID!
-  name: String!
-  description: String
-  courses: [Course!]!
+```go
+// internal/ui/grpc/handlers/category.go
+type CategoryHandler struct {
+    pb.UnimplementedCategoryServiceServer
+    service port.CategoryService
 }
 
-type Course {
-  id: ID!
-  name: String!
-  description: String
-  category: Category!
-}
-
-input NewCategory {
-  name: String!
-  description: String
-}
-
-input NewCourse {
-  name: String!
-  description: String
-  categoryId: ID!
-}
-
-type Query {
-  categories: [Category!]!
-  courses: [Course!]!
-}
-
-type Mutation {
-  createCategory(input: NewCategory!): Category!
-  createCourse(input: NewCourse!): Course!
+func (h *CategoryHandler) CreateCategory(ctx context.Context, req *pb.CreateCategoryRequest) (*pb.Category, error) {
+    // Implementation here
 }
 ```
 
-### Step 4: Update gqlgen.yml configuration
-Edit `gqlgen.yml` to reflect the new package paths:
+### Step 5: Register Services with gRPC Server
+Update `internal/ui/grpc/server.go` to register your services:
 
-```yaml
-schema:
-  - internal/ui/graph/*.graphqls
-
-exec:
-  package: internal/ui/graph
-  layout: single-file
-  filename: generated.go
-
-model:
-  filename: internal/ui/graph/model/models_gen.go
-  package: internal/ui/graph/model
-
-resolver:
-  package: internal/ui/graph
-  layout: follow-schema
-  dir: internal/ui/graph
-  filename_template: "{name}.resolvers.go"
+```go
+func NewServer(deps ServerDependencies) *grpc.Server {
+    s := grpc.NewServer()
+    
+    // Register services
+    pb.RegisterCategoryServiceServer(s, handlers.NewCategoryHandler(deps.CategoryService))
+    pb.RegisterCourseServiceServer(s, handlers.NewCourseHandler(deps.CourseService))
+    
+    return s
+}
 ```
 
-### Step 5: Generate GraphQL code
+## 📝 Adding New gRPC Contracts
+
+To add new gRPC services to the project:
+
+1. **Create a new `.proto` file** in `internal/ui/grpc/proto/`
+2. **Define your service** with messages and RPC methods
+3. **Generate Go code** with `make generate`
+4. **Implement the service handler** in `internal/ui/grpc/handlers/`
+5. **Register the service** in the gRPC server
+6. **Update domain interfaces** if needed in `internal/domain/port.go`
+7. **Implement repository adapters** in `internal/infra/` if needed
+
+## 🔧 Protocol Buffer Generation
+
+### Important Notes about File Generation
+
+The `.proto` files in this project are configured to generate Go files in the `pb/` subdirectory using the `go_package` option:
+
+```protobuf
+option go_package = "internal/ui/grpc/proto/pb";
+```
+
+### Correct Generation Command
+
+Use the Makefile command (recommended):
 ```bash
-gqlgen generate
+make generate
 ```
+
+Or the manual command from the project root:
+```bash
+protoc --go_out=. --go-grpc_out=. internal/ui/grpc/proto/*.proto
+```
+
+### ⚠️ Common Issues and Solutions
+
+**Problem**: Files generated in the current directory instead of `pb/` folder
+
+**Cause**: Using `paths=source_relative` option overrides the `go_package` setting
+
+**Solution**: Remove the `paths=source_relative` options. The correct command should be:
+```bash
+# ✅ Correct
+protoc --go_out=. --go-grpc_out=. internal/ui/grpc/proto/*.proto
+
+# ❌ Incorrect (generates in wrong location)
+protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=paths=source_relative internal/ui/grpc/proto/*.proto
+```
+
+The `go_package` option in the `.proto` files already specifies the correct output directory.
 
 ## 🔧 Make Commands
 
 This project includes a Makefile with useful commands:
 
-### Install gqlgen
+### Install gRPC tools
 ```bash
-make gqlgen-install
+make install-tools
 ```
 
-### Generate GraphQL code
+### Generate Protocol Buffer files
 ```bash
 make generate
 ```
 
-### Start the GraphQL server
+### Start the gRPC server
 ```bash
-make graphql
+make grpc
+```
+
+### Clean generated files# 🔧 Make Commands
+
+This project includes a Makefile with useful commands:
+
+### Install gRPC tools
+```bash
+make install-tools
+```
+
+### Generate Protocol Buffer files
+```bash
+make generate
+```
+
+### Start the gRPC server
+```bash
+make grpc
+```
+
+### Clean generated files
+```bash
+make clean
+```
+
+### Check protoc installation
+```bash
+make check-protoc
+```
+```bash
+make clean
+```
+
+### Check protoc installation
+```bash
+make check-protoc
 ```
 
 ## ▶️ Running the Application
 
-### Start the GraphQL server
+### Start the gRPC server
 ```bash
 # Using Make command (recommended)
-make graphql
+make grpc
 
 # Or directly with Go
-go run main.go graphql-api
+go run main.go grpc-api
 ```
 
-The server will start on `http://localhost:8080` by default.
+The server will start on `localhost:50051` by default.
 
-### Access GraphQL Playground
-Open your browser and navigate to `http://localhost:8080` to access the GraphQL Playground where you can test queries and mutations.
+### Testing the gRPC API
+You can test the gRPC API using various tools:
 
-## 📝 Example Queries
+#### Using grpcurl (command line tool)
+```bash
+# Install grpcurl
+go install github.com/fullstorydev/grpcurl/cmd/grpcurl@latest
 
-### Create Categories
-```graphql
-mutation createCategory {
-  createCategory(input: {
-    name: "Programming"
-    description: "Programming courses"
-  }){
-    id
-    name
-    description
-  }
-}
+# List available services
+grpcurl -plaintext localhost:50051 list
 
-mutation createCategory2 {
-  createCategory(input: {
-    name: "Self improvement"
-    description: "Habits and productivity"
-  }){
-    id
-    name
-    description
-  }
-}
+# Test CreateCategory method
+grpcurl -plaintext -d '{"name": "Programming", "description": "Programming courses"}' \
+  localhost:50051 ui.CategoryService/CreateCategory
 ```
 
-### Create a Course
-```graphql
-mutation createCourse {
-  createCourse(input: {
-    name: "Why we sleep"
-    description: "Why We Sleep is an important and fascinating book."
-    categoryId: {uuid-returned-from-createCategory2}
-  }){
-    id
-    name
-    description
-  }
-}
+#### Using gRPC clients
+You can also create client applications using the generated Protocol Buffer files.
+
+## 📝 Example gRPC Calls
+
+### Using grpcurl
+
+#### Create a Category
+```bash
+grpcurl -plaintext -d '{
+  "name": "Programming",
+  "description": "Programming courses"
+}' localhost:50051 ui.CategoryService/CreateCategory
 ```
 
-### Query Categories
-```graphql
-query queryCategories{
-  categories{
-    id
-    name
-    description
-    courses{
-      id
-      name
-      description
-    }
-  }
-}
-```
-
-### Query Courses
-```graphql
-query queryCourses{
-  courses{
-    id
-    name
-    description
-    category{
-      id
-      name
-      description
-    }
-  }
-}
+#### Create a Course
+```bash
+grpcurl -plaintext -d '{
+  "name": "Go Expert",
+  "description": "Advanced Go programming course"
+}' localhost:50051 ui.CourseService/CreateCourse
 ```
 
 ## 🎯 Features
 
-- **GraphQL API**: Complete GraphQL implementation with queries and mutations
+- **gRPC API**: High-performance RPC communication with Protocol Buffers
 - **Clean Architecture**: Follows Ports and Adapters pattern
-- **Code Generation**: Uses gqlgen for automatic GraphQL code generation
+- **Code Generation**: Automatic Go code generation from Protocol Buffer definitions
 - **CLI Interface**: Cobra-based command line interface
 - **Configuration Management**: Viper-based configuration
 - **Database Integration**: SQLite database with repository pattern
-- **Category Management**: CRUD operations for categories
-- **Course Management**: CRUD operations for courses with category relationships
+- **Category Management**: gRPC service for category operations
+- **Course Management**: gRPC service for course operations
+- **Type Safety**: Strong typing with Protocol Buffers
+- **Cross-Platform**: Compatible with multiple programming languages
 
 ## 🔧 Configuration
 
@@ -303,8 +375,10 @@ This is an educational project. Feel free to fork and experiment with the code!
 
 ## 📚 Learning Resources
 
-- [gqlgen Documentation](https://gqlgen.com/)
-- [GraphQL Specification](https://graphql.org/)
+- [gRPC Documentation](https://grpc.io/docs/)
+- [Protocol Buffers Guide](https://protobuf.dev/)
+- [gRPC-Go Documentation](https://grpc.io/docs/languages/go/)
 - [Go Documentation](https://golang.org/doc/)
 - [Cobra CLI](https://cobra.dev/)
 - [Viper Configuration](https://github.com/spf13/viper)
+- [grpcurl Tool](https://github.com/fullstorydev/grpcurl)
