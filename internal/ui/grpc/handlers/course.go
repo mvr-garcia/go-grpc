@@ -14,10 +14,8 @@ type CourseServer struct {
 	repository domain.CourseRepository
 }
 
-func NewCourseServer(repo domain.CourseRepository) *CourseServer {
-	return &CourseServer{
-		repository: repo,
-	}
+func NewCourseServer(repo domain.CourseRepository) pb.CourseServiceServer {
+	return &CourseServer{repository: repo}
 }
 
 func (s *CourseServer) CreateCourse(ctx context.Context, req *pb.CreateCourseRequest) (*pb.Course, error) {

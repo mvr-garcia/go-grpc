@@ -4,5 +4,5 @@ gqlgen-install:
 generate: gqlgen-install
 	go run github.com/99designs/gqlgen generate
 
-graphql: 
-	go run main.go graphql-api
+grpc: 
+	go run main.go grpc-api

@@ -1,11 +1,11 @@
 package cmd
 
 import (
-	"fmt"
 	"log"
 
 	"github.com/mvr-garcia/go-grpc/config"
 	"github.com/mvr-garcia/go-grpc/internal/infra"
+	"github.com/mvr-garcia/go-grpc/internal/ui/grpc"
 	"github.com/spf13/cobra"
 )
 
@@ -23,11 +23,11 @@ var grpcCmd = &cobra.Command{
 		}
 
 		// Initialize repositories
-		_ = infra.NewCategoryAdapter(db)
-		_ = infra.NewCourseAdapter(db)
+		categoryRepo := infra.NewCategoryAdapter(db)
+		courseRepo := infra.NewCourseAdapter(db)
 
 		// Start gRPC server
-		fmt.Println("todo")
+		grpc.RunServer(config, courseRepo, categoryRepo)
 	},
 }
 

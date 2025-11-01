@@ -7,7 +7,10 @@ import (
 )
 
 type Config struct {
-	Port     string
+	Port string
+	GRPC struct {
+		Port string
+	}
 	Database struct {
 		Driver string
 		DSN    string
@@ -17,6 +20,7 @@ type Config struct {
 func LoadConfig() *Config {
 
 	viper.SetDefault("Port", "8080")
+	viper.SetDefault("GRPC.Port", "50051")
 	viper.SetDefault("Database.Driver", "sqlite")
 	viper.SetDefault("Database.DSN", "./data.db")
 
