@@ -100,6 +100,31 @@ go-grpc/
    make generate
    ```
 
+## 🚀 Quick Start
+
+Get up and running quickly with these commands:
+
+```bash
+# 1. Install all tools (protoc, Evans, grpcurl)
+make install-tools
+
+# 2. Generate Protocol Buffer files
+make generate
+
+# 3. Start the gRPC server (in one terminal)
+make grpc
+
+# 4. Test with Evans (in another terminal)
+make evans
+```
+
+Once in Evans, try this workflow:
+```
+> show service
+> service ui.CategoryService
+> call CreateCategory
+```
+
 ## 🔧 gRPC Setup Process
 
 This project uses Protocol Buffers for service definitions and gRPC for communication. Here's how to set up and work with gRPC contracts:
@@ -234,6 +259,32 @@ protoc --go_out=. --go_opt=paths=source_relative --go-grpc_out=. --go-grpc_opt=p
 
 The `go_package` option in the `.proto` files already specifies the correct output directory.
 
+## 🛠️ gRPC Testing Tools
+
+### Evans vs grpcurl
+
+This project supports multiple tools for testing gRPC services:
+
+**Evans (Recommended)**
+- ✅ Interactive REPL interface
+- ✅ Auto-completion and help
+- ✅ Better user experience for exploration
+- ✅ Automatic field prompting
+- ✅ Service and method discovery
+- ✅ Great for development and learning
+
+**grpcurl**  
+- ✅ Great for automation and scripting
+- ✅ Command-line friendly
+- ✅ Better for CI/CD pipelines
+- ✅ JSON-based input/output
+
+**Why Evans is preferred for development:**
+- No need to remember complex JSON structures
+- Interactive exploration of services
+- Built-in help and documentation
+- Easier debugging of gRPC services
+
 ## 🔧 Make Commands
 
 This project includes a Makefile with useful commands:
@@ -241,6 +292,11 @@ This project includes a Makefile with useful commands:
 ### Install gRPC tools
 ```bash
 make install-tools
+```
+
+### Install Evans (gRPC client)
+```bash
+make install-evans
 ```
 
 ### Generate Protocol Buffer files
@@ -281,6 +337,16 @@ make clean
 ```bash
 make check-protoc
 ```
+
+### Start Evans gRPC client
+```bash
+make evans
+```
+
+### Test gRPC server
+```bash
+make test-grpc
+```
 ```bash
 make clean
 ```
@@ -303,8 +369,40 @@ go run main.go grpc-api
 
 The server will start on `localhost:50051` by default.
 
+**Note:** This server has gRPC reflection enabled, which allows tools like Evans to automatically discover available services and methods without needing the `.proto` files.
+
 ### Testing the gRPC API
 You can test the gRPC API using various tools:
+
+#### Using Evans (Interactive gRPC client) - **Recommended**
+Evans is a more user-friendly, interactive gRPC client:
+
+```bash
+# Install Evans
+go install github.com/ktr0731/evans@latest
+# or
+make install-evans
+
+# Start Evans in REPL mode (make sure your gRPC server is running)
+evans --host localhost --port 50051 -r repl
+
+# Inside Evans REPL:
+# List available services
+show service
+
+# Select a service to work with
+service ui.CategoryService
+
+# List available RPCs for the selected service
+show rpc
+
+# Call an RPC method interactively
+call CreateCategory
+
+# Evans will prompt you for input:
+# name (TYPE_STRING) => Programming
+# description (TYPE_STRING) => Programming courses
+```
 
 #### Using grpcurl (command line tool)
 ```bash
@@ -323,6 +421,68 @@ grpcurl -plaintext -d '{"name": "Programming", "description": "Programming cours
 You can also create client applications using the generated Protocol Buffer files.
 
 ## 📝 Example gRPC Calls
+
+### Using Evans (Interactive Mode) - **Recommended**
+
+Evans provides an interactive REPL experience for testing gRPC services:
+
+```bash
+# Start Evans
+evans --host localhost --port 50051 -r repl
+```
+
+**Complete Evans workflow:**
+```
+# List all available services
+> show service
++------------------+----------+-----------------+
+|     SERVICE      |   RPC    |   REQUEST TYPE  |
++------------------+----------+-----------------+
+| ui.CategoryService| CreateCategory| CreateCategoryRequest |
+| ui.CourseService | CreateCourse  | CreateCourseRequest   |
++------------------+----------+-----------------+
+
+# Select CategoryService
+> service ui.CategoryService
+
+# List available RPCs for this service
+> show rpc
++------------------+-----------------------+------------------------+
+|       RPC        |     REQUEST TYPE      |    RESPONSE TYPE       |
++------------------+-----------------------+------------------------+
+| CreateCategory   | CreateCategoryRequest | Category               |
++------------------+-----------------------+------------------------+
+
+# Call CreateCategory - Evans will prompt for each field
+> call CreateCategory
+name (TYPE_STRING) => Programming
+description (TYPE_STRING) => Programming courses and tutorials
+
+# Response
+{
+  "id": "uuid-generated-id",
+  "name": "Programming",
+  "description": "Programming courses and tutorials"
+}
+
+# Switch to CourseService
+> service ui.CourseService
+
+# Call CreateCourse
+> call CreateCourse
+name (TYPE_STRING) => Go Expert Course
+description (TYPE_STRING) => Advanced Go programming course
+
+# Response
+{
+  "id": "uuid-generated-id", 
+  "name": "Go Expert Course",
+  "description": "Advanced Go programming course"
+}
+
+# Exit Evans
+> exit
+```
 
 ### Using grpcurl
 
@@ -382,3 +542,4 @@ This is an educational project. Feel free to fork and experiment with the code!
 - [Cobra CLI](https://cobra.dev/)
 - [Viper Configuration](https://github.com/spf13/viper)
 - [grpcurl Tool](https://github.com/fullstorydev/grpcurl)
+- [Evans gRPC Client](https://github.com/ktr0731/evans) - Interactive gRPC client
