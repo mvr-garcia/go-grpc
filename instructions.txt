@@ -15,3 +15,10 @@ vscode-proto3
 5 - Gerar os arquivos Go a partir do arquivo .proto
 - na raiz do projeto, executar:
 protoc --go_out=. --go-grpc_out=. internal/ui/grpc/proto/*.proto
+
+6 - Instalar o Evans GRPC client (opcional, mas recomendado)
+go install github.com/ktr0731/evans@latest
+
+7 - Executar o Evans GRPC client
+- na raiz do projeto, executar:
+evans --host localhost --port 50051 -r repl

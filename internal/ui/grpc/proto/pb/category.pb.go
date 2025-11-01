@@ -7,12 +7,12 @@
 package pb
 
 import (
+	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
+	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
-
-	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
-	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 )
 
 const (
@@ -138,16 +138,17 @@ var File_internal_ui_grpc_proto_category_proto protoreflect.FileDescriptor
 
 const file_internal_ui_grpc_proto_category_proto_rawDesc = "" +
 	"\n" +
-	"%internal/ui/grpc/proto/category.proto\x12\x02ui\"P\n" +
+	"%internal/ui/grpc/proto/category.proto\x12\x02ui\x1a\x1bgoogle/protobuf/empty.proto\"P\n" +
 	"\bCategory\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x03 \x01(\tR\vdescription\"M\n" +
 	"\x15CreateCategoryRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription2L\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription2\x86\x01\n" +
 	"\x0fCategoryService\x129\n" +
-	"\x0eCreateCategory\x12\x19.ui.CreateCategoryRequest\x1a\f.ui.CategoryB\x1bZ\x19internal/ui/grpc/proto/pbb\x06proto3"
+	"\x0eCreateCategory\x12\x19.ui.CreateCategoryRequest\x1a\f.ui.Category\x128\n" +
+	"\x0eListCategories\x12\x16.google.protobuf.Empty\x1a\f.ui.Category0\x01B\x1bZ\x19internal/ui/grpc/proto/pbb\x06proto3"
 
 var (
 	file_internal_ui_grpc_proto_category_proto_rawDescOnce sync.Once
@@ -165,12 +166,15 @@ var file_internal_ui_grpc_proto_category_proto_msgTypes = make([]protoimpl.Messa
 var file_internal_ui_grpc_proto_category_proto_goTypes = []any{
 	(*Category)(nil),              // 0: ui.Category
 	(*CreateCategoryRequest)(nil), // 1: ui.CreateCategoryRequest
+	(*emptypb.Empty)(nil),         // 2: google.protobuf.Empty
 }
 var file_internal_ui_grpc_proto_category_proto_depIdxs = []int32{
 	1, // 0: ui.CategoryService.CreateCategory:input_type -> ui.CreateCategoryRequest
-	0, // 1: ui.CategoryService.CreateCategory:output_type -> ui.Category
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	2, // 1: ui.CategoryService.ListCategories:input_type -> google.protobuf.Empty
+	0, // 2: ui.CategoryService.CreateCategory:output_type -> ui.Category
+	0, // 3: ui.CategoryService.ListCategories:output_type -> ui.Category
+	2, // [2:4] is the sub-list for method output_type
+	0, // [0:2] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

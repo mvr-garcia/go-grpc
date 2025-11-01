@@ -11,6 +11,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -20,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	CourseService_CreateCourse_FullMethodName = "/ui.CourseService/CreateCourse"
+	CourseService_ListCourses_FullMethodName  = "/ui.CourseService/ListCourses"
 )
 
 // CourseServiceClient is the client API for CourseService service.
@@ -27,6 +29,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type CourseServiceClient interface {
 	CreateCourse(ctx context.Context, in *CreateCourseRequest, opts ...grpc.CallOption) (*Course, error)
+	ListCourses(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Course], error)
 }
 
 type courseServiceClient struct {
@@ -47,11 +50,31 @@ func (c *courseServiceClient) CreateCourse(ctx context.Context, in *CreateCourse
 	return out, nil
 }
 
+func (c *courseServiceClient) ListCourses(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (grpc.ServerStreamingClient[Course], error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	stream, err := c.cc.NewStream(ctx, &CourseService_ServiceDesc.Streams[0], CourseService_ListCourses_FullMethodName, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	x := &grpc.GenericClientStream[emptypb.Empty, Course]{ClientStream: stream}
+	if err := x.ClientStream.SendMsg(in); err != nil {
+		return nil, err
+	}
+	if err := x.ClientStream.CloseSend(); err != nil {
+		return nil, err
+	}
+	return x, nil
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type CourseService_ListCoursesClient = grpc.ServerStreamingClient[Course]
+
 // CourseServiceServer is the server API for CourseService service.
 // All implementations must embed UnimplementedCourseServiceServer
 // for forward compatibility.
 type CourseServiceServer interface {
 	CreateCourse(context.Context, *CreateCourseRequest) (*Course, error)
+	ListCourses(*emptypb.Empty, grpc.ServerStreamingServer[Course]) error
 	mustEmbedUnimplementedCourseServiceServer()
 }
 
@@ -64,6 +87,9 @@ type UnimplementedCourseServiceServer struct{}
 
 func (UnimplementedCourseServiceServer) CreateCourse(context.Context, *CreateCourseRequest) (*Course, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method CreateCourse not implemented")
+}
+func (UnimplementedCourseServiceServer) ListCourses(*emptypb.Empty, grpc.ServerStreamingServer[Course]) error {
+	return status.Errorf(codes.Unimplemented, "method ListCourses not implemented")
 }
 func (UnimplementedCourseServiceServer) mustEmbedUnimplementedCourseServiceServer() {}
 func (UnimplementedCourseServiceServer) testEmbeddedByValue()                       {}
@@ -104,6 +130,17 @@ func _CourseService_CreateCourse_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CourseService_ListCourses_Handler(srv interface{}, stream grpc.ServerStream) error {
+	m := new(emptypb.Empty)
+	if err := stream.RecvMsg(m); err != nil {
+		return err
+	}
+	return srv.(CourseServiceServer).ListCourses(m, &grpc.GenericServerStream[emptypb.Empty, Course]{ServerStream: stream})
+}
+
+// This type alias is provided for backwards compatibility with existing code that references the prior non-generic stream type by name.
+type CourseService_ListCoursesServer = grpc.ServerStreamingServer[Course]
+
 // CourseService_ServiceDesc is the grpc.ServiceDesc for CourseService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -116,6 +153,12 @@ var CourseService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _CourseService_CreateCourse_Handler,
 		},
 	},
-	Streams:  []grpc.StreamDesc{},
+	Streams: []grpc.StreamDesc{
+		{
+			StreamName:    "ListCourses",
+			Handler:       _CourseService_ListCourses_Handler,
+			ServerStreams: true,
+		},
+	},
 	Metadata: "internal/ui/grpc/proto/course.proto",
 }

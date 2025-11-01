@@ -9,6 +9,7 @@ package pb
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -26,6 +27,7 @@ type Course struct {
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	CategoryId    string                 `protobuf:"bytes,4,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -81,10 +83,18 @@ func (x *Course) GetDescription() string {
 	return ""
 }
 
+func (x *Course) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
 type CreateCourseRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Description   string                 `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
+	CategoryId    string                 `protobuf:"bytes,3,opt,name=category_id,json=categoryId,proto3" json:"category_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -133,21 +143,34 @@ func (x *CreateCourseRequest) GetDescription() string {
 	return ""
 }
 
+func (x *CreateCourseRequest) GetCategoryId() string {
+	if x != nil {
+		return x.CategoryId
+	}
+	return ""
+}
+
 var File_internal_ui_grpc_proto_course_proto protoreflect.FileDescriptor
 
 const file_internal_ui_grpc_proto_course_proto_rawDesc = "" +
 	"\n" +
-	"#internal/ui/grpc/proto/course.proto\x12\x02ui\"N\n" +
+	"#internal/ui/grpc/proto/course.proto\x12\x02ui\x1a\x1bgoogle/protobuf/empty.proto\"o\n" +
 	"\x06Course\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x03 \x01(\tR\vdescription\"K\n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1f\n" +
+	"\vcategory_id\x18\x04 \x01(\tR\n" +
+	"categoryId\"l\n" +
 	"\x13CreateCourseRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\vdescription\x18\x02 \x01(\tR\vdescription2D\n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x1f\n" +
+	"\vcategory_id\x18\x03 \x01(\tR\n" +
+	"categoryId2y\n" +
 	"\rCourseService\x123\n" +
 	"\fCreateCourse\x12\x17.ui.CreateCourseRequest\x1a\n" +
-	".ui.CourseB\x1bZ\x19internal/ui/grpc/proto/pbb\x06proto3"
+	".ui.Course\x123\n" +
+	"\vListCourses\x12\x16.google.protobuf.Empty\x1a\n" +
+	".ui.Course0\x01B\x1bZ\x19internal/ui/grpc/proto/pbb\x06proto3"
 
 var (
 	file_internal_ui_grpc_proto_course_proto_rawDescOnce sync.Once
@@ -165,12 +188,15 @@ var file_internal_ui_grpc_proto_course_proto_msgTypes = make([]protoimpl.Message
 var file_internal_ui_grpc_proto_course_proto_goTypes = []any{
 	(*Course)(nil),              // 0: ui.Course
 	(*CreateCourseRequest)(nil), // 1: ui.CreateCourseRequest
+	(*emptypb.Empty)(nil),       // 2: google.protobuf.Empty
 }
 var file_internal_ui_grpc_proto_course_proto_depIdxs = []int32{
 	1, // 0: ui.CourseService.CreateCourse:input_type -> ui.CreateCourseRequest
-	0, // 1: ui.CourseService.CreateCourse:output_type -> ui.Course
-	1, // [1:2] is the sub-list for method output_type
-	0, // [0:1] is the sub-list for method input_type
+	2, // 1: ui.CourseService.ListCourses:input_type -> google.protobuf.Empty
+	0, // 2: ui.CourseService.CreateCourse:output_type -> ui.Course
+	0, // 3: ui.CourseService.ListCourses:output_type -> ui.Course
+	2, // [2:4] is the sub-list for method output_type
+	0, // [0:2] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name
 	0, // [0:0] is the sub-list for extension extendee
 	0, // [0:0] is the sub-list for field type_name

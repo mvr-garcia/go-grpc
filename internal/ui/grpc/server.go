@@ -10,6 +10,7 @@ import (
 	"github.com/mvr-garcia/go-grpc/internal/ui/grpc/handlers"
 	"github.com/mvr-garcia/go-grpc/internal/ui/grpc/proto/pb"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/reflection"
 )
 
 func RunServer(
@@ -23,6 +24,9 @@ func RunServer(
 	}
 
 	server := grpc.NewServer()
+
+	// Enable reflection for debugging (e.g., with Evans)
+	reflection.Register(server)
 
 	// inject category server
 	categoryServer := handlers.NewCategoryServer(categoryRepo)

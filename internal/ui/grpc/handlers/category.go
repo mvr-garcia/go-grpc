@@ -7,6 +7,7 @@ import (
 	"github.com/mvr-garcia/go-grpc/internal/ui/grpc/proto/pb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type CategoryServer struct {
@@ -48,4 +49,29 @@ func (s *CategoryServer) CreateCategory(ctx context.Context, req *pb.CreateCateg
 		Name:        createdCategory.Name,
 		Description: descriptionValue,
 	}, nil
+}
+
+func (s *CategoryServer) ListCategories(_ *emptypb.Empty, stream pb.CategoryService_ListCategoriesServer) error {
+	categories, err := s.repository.FindAll()
+	if err != nil {
+		return status.Errorf(codes.Internal, "failed to list categories: %v", err)
+	}
+
+	for _, category := range categories {
+		descriptionValue := ""
+		if category.Description != nil {
+			descriptionValue = *category.Description
+		}
+
+		err := stream.Send(&pb.Category{
+			Id:          category.ID,
+			Name:        category.Name,
+			Description: descriptionValue,
+		})
+		if err != nil {
+			return status.Errorf(codes.Internal, "failed to send category: %v", err)
+		}
+	}
+
+	return nil
 }

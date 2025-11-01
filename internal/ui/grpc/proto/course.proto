@@ -1,5 +1,7 @@
 syntax = "proto3";
 
+import "google/protobuf/empty.proto";
+
 package ui;
 
 option go_package = "internal/ui/grpc/proto/pb";
@@ -8,13 +10,16 @@ message Course {
     string id = 1;
     string name = 2;
     string description = 3;
+    string category_id = 4;
 }
 
 message CreateCourseRequest {
     string name = 1;
     string description = 2;
+    string category_id = 3;
 }
 
 service CourseService {
     rpc CreateCourse(CreateCourseRequest) returns (Course);
+    rpc ListCourses(google.protobuf.Empty) returns (stream Course);
 }

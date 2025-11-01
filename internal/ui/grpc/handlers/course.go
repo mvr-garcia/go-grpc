@@ -7,6 +7,7 @@ import (
 	"github.com/mvr-garcia/go-grpc/internal/ui/grpc/proto/pb"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type CourseServer struct {
@@ -29,6 +30,7 @@ func (s *CourseServer) CreateCourse(ctx context.Context, req *pb.CreateCourseReq
 	course := domain.Course{
 		Name:        req.GetName(),
 		Description: description,
+		CategoryID:  req.GetCategoryId(),
 	}
 
 	// Create course
@@ -47,5 +49,32 @@ func (s *CourseServer) CreateCourse(ctx context.Context, req *pb.CreateCourseReq
 		Id:          createdCourse.ID,
 		Name:        createdCourse.Name,
 		Description: descriptionValue,
+		CategoryId:  createdCourse.CategoryID,
 	}, nil
+}
+
+func (s *CourseServer) ListCourses(_ *emptypb.Empty, stream pb.CourseService_ListCoursesServer) error {
+	courses, err := s.repository.FindAll()
+	if err != nil {
+		return status.Errorf(codes.Internal, "failed to list courses: %v", err)
+	}
+
+	for _, course := range courses {
+		descriptionValue := ""
+		if course.Description != nil {
+			descriptionValue = *course.Description
+		}
+
+		err := stream.Send(&pb.Course{
+			Id:          course.ID,
+			Name:        course.Name,
+			Description: descriptionValue,
+			CategoryId:  course.CategoryID,
+		})
+		if err != nil {
+			return status.Errorf(codes.Internal, "failed to send course: %v", err)
+		}
+	}
+
+	return nil
 }

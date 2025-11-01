@@ -1,5 +1,7 @@
 syntax = "proto3";
 
+import "google/protobuf/empty.proto";
+
 package ui;
 
 option go_package = "internal/ui/grpc/proto/pb";
@@ -17,4 +19,5 @@ message CreateCategoryRequest {
 
 service CategoryService {
     rpc CreateCategory(CreateCategoryRequest) returns (Category);
+    rpc ListCategories(google.protobuf.Empty) returns (stream Category);
 }
